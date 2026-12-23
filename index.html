@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odbrojavanje do Nove godine ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#5b3550;background:linear-gradient(180deg,#2e2350 0%,#6b4a7a 45%,#f7c8d8 100%);overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:880px;margin:0 auto;padding:42px 20px 60px;text-align:center}
+h1{font-family:"Baloo 2",cursive;font-size:clamp(2.2rem,6vw,4rem);margin:.1em 0;color:#fff;text-shadow:0 3px 18px #0006}
+.sub{color:#ffeef6;font-weight:700;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:34px}
+.door{border:3px solid #ffffffaa;border-radius:24px;padding:26px 12px;background:linear-gradient(160deg,#fff6fa,#ffd9e8);cursor:pointer;box-shadow:0 10px 24px #0003;transition:transform .2s;font-family:inherit;color:inherit}
+.door:hover{transform:translateY(-4px) rotate(-.5deg)}
+.door .icon{font-size:2.6rem}.door .day{font-family:"Baloo 2";font-size:1.5rem;font-weight:800}
+.door .label{font-weight:700;opacity:.75}
+.door.locked{filter:saturate(.45);opacity:.72}
+.door.today{outline:4px solid #ffd166}
+#msg{margin:28px auto 0;max-width:620px;background:#fffdf8;border-radius:24px;padding:24px;box-shadow:0 12px 30px #0004;display:none}
+#msg h2{font-family:"Baloo 2";margin:.1em 0}#msg p{font-size:1.12rem;line-height:1.55}
+footer{color:#fff;font-weight:700;margin-top:34px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+<div style="font-size:3rem">🎆🌙✨</div>
+<h1>Odbrojavanje do Nove godine</h1>
+<p class="sub" id="sub">Sedam malih prozorčića od Božića do Silvestrova — otvori jedan svaki dan.</p>
+<div class="grid" id="grid"></div>
+<section id="msg" aria-live="polite"><div id="msgIcon" style="font-size:3rem"></div><h2 id="msgTitle"></h2><p id="msgText"></p></section>
+<footer>Sretna Nova godina! 🥂</footer>
+</main>
+<script>
+var doors=[
+{day:25,icon:"🎄",label:"Božić",title:"Sretan Božić!",text:"Neka ti današnji dan bude topao, miran i pun ljudi koje voliš. Počinje naše malo odbrojavanje do Nove godine. ✨"},
+{day:26,icon:"☕",label:"Sv. Stjepan",title:"Dan za predah",text:"Uspori, napravi si nešto toplo i uživaj u ostatku blagdanske čarolije. Nema žurbe. ☕"},
+{day:27,icon:"💌",label:"27. prosinca",title:"Mala zahvalnost",text:"Sjeti se jedne lijepe stvari iz ove godine i jedne osobe kojoj bi danas mogla/mogao reći hvala. 💌"},
+{day:28,icon:"🌟",label:"28. prosinca",title:"Želja za novu godinu",text:"Zamisli jednu želju za godinu koja dolazi — onu koja te baš veseli. Zapiši je negdje da je ne zaboraviš. 🌟"},
+{day:29,icon:"🧸",label:"29. prosinca",title:"Nešto samo za tebe",text:"Danas učini jednu malu stvar samo za svoje veselje: šetnju, film, glazbu ili omiljeni kolač. 🧸"},
+{day:30,icon:"🎀",label:"30. prosinca",title:"Skoro je tu!",text:"Još jedno spavanje do Silvestrova. Pripremi osmijeh, konfete i dobru playlistu. 🎀"},
+{day:31,icon:"🎆",label:"Silvestrovo",title:"Sretna Nova godina!",text:"Neka ti nova godina donese zdravlje, ljubav i puno malih razloga za slavlje. Živjeli! 🥂🎆"}
+];
+var now=new Date(), grid=document.getElementById("grid");
+function isOpen(d){
+  // Open from Dec 25 through Jan 7 (and keep past days open); before Dec 25 all are locked previews.
+  if(now.getMonth()===11) return now.getDate()>=d;
+  if(now.getMonth()===0 && now.getDate()<=7) return true;
+  return false;
+}
+doors.forEach(function(d){
+  var b=document.createElement("button");b.className="door";
+  var open=isOpen(d.day);
+  if(!open)b.classList.add("locked");
+  if(now.getMonth()===11&&now.getDate()===d.day)b.classList.add("today");
+  b.innerHTML='<div class="icon">'+(open?d.icon:"🔒")+'</div><div class="day">'+d.day+'.</div><div class="label">'+d.label+'</div>';
+  b.onclick=function(){
+    var m=document.getElementById("msg");m.style.display="block";
+    document.getElementById("msgIcon").textContent=open?d.icon:"🔒";
+    document.getElementById("msgTitle").textContent=open?d.title:"Još malo strpljenja…";
+    document.getElementById("msgText").textContent=open?d.text:"Ovaj prozorčić otvara se "+d.day+". prosinca. Vrati se tada! ✨";
+    m.scrollIntoView({behavior:"smooth",block:"center"});
+  };
+  grid.appendChild(b);
+});
+if(now.getMonth()===11&&now.getDate()<25){
+  document.getElementById("sub").textContent="Počinje na Božić, 25. prosinca — sedam prozorčića do Nove godine. ✨";
+}
+// gentle snow
+var c=document.getElementById("snow"),x=c.getContext("2d"),flakes=[];
+function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener("resize",size);
+for(var i=0;i<90;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.4+Math.random()});
+(function tick(){x.clearRect(0,0,c.width,c.height);x.fillStyle="#ffffffcc";flakes.forEach(function(f){x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();f.y+=f.s;f.x+=Math.sin(f.y/40)*.4;if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width}});requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>
