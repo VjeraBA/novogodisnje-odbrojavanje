@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Odbrojavanje do Nove godine ✨</title>
+<meta name="description" content="Sedam malih prozorčića od Božića do Silvestrova — otvori jedan svaki dan i odbrojavaj do Nove godine.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Odbrojavanje do Nove godine ✨">
+<meta property="og:description" content="Sedam malih prozorčića od Božića do Silvestrova — otvori jedan svaki dan i odbrojavaj do Nove godine.">
+<meta property="og:url" content="https://vjeraba.github.io/novogodisnje-odbrojavanje/">
+<meta property="og:image" content="https://vjeraba.github.io/novogodisnje-odbrojavanje/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Odbrojavanje do Nove godine ✨">
+<meta name="twitter:description" content="Sedam malih prozorčića od Božića do Silvestrova — otvori jedan svaki dan i odbrojavaj do Nove godine.">
+<meta name="twitter:image" content="https://vjeraba.github.io/novogodisnje-odbrojavanje/preview.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +33,12 @@ h1{font-family:"Baloo 2",cursive;font-size:clamp(2.2rem,6vw,4rem);margin:.1em 0;
 .door.today{outline:4px solid #ffd166}
 #msg{margin:28px auto 0;max-width:620px;background:#fffdf8;border-radius:24px;padding:24px;box-shadow:0 12px 30px #0004;display:none}
 #msg h2{font-family:"Baloo 2";margin:.1em 0}#msg p{font-size:1.12rem;line-height:1.55}
+
+.countdown{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:26px auto 4px}
+.countdown .box{min-width:84px;padding:14px 10px 10px;border:3px solid #ffffffaa;border-radius:22px;background:linear-gradient(160deg,#fff6fa,#ffd9e8);box-shadow:0 10px 24px #0003}
+.countdown .num{font-family:"Baloo 2",cursive;font-size:2.2rem;font-weight:800;line-height:1;color:#5b3550}
+.countdown .lab{font-weight:900;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-top:4px}
+#cdTitle{color:#fff;font-weight:900;margin:24px 0 0;text-shadow:0 2px 10px #0006}
 footer{color:#fff;font-weight:700;margin-top:34px}
 </style>
 </head>
@@ -30,6 +48,14 @@ footer{color:#fff;font-weight:700;margin-top:34px}
 <div style="font-size:3rem">🎆🌙✨</div>
 <h1>Odbrojavanje do Nove godine</h1>
 <p class="sub" id="sub">Sedam malih prozorčića od Božića do Silvestrova — otvori jedan svaki dan.</p>
+
+<p id="cdTitle">Do Nove godine ostalo je još:</p>
+<div class="countdown" aria-live="off">
+  <div class="box"><div class="num" id="cdD">–</div><div class="lab">dana</div></div>
+  <div class="box"><div class="num" id="cdH">–</div><div class="lab">sati</div></div>
+  <div class="box"><div class="num" id="cdM">–</div><div class="lab">minuta</div></div>
+  <div class="box"><div class="num" id="cdS">–</div><div class="lab">sekundi</div></div>
+</div>
 <div class="grid" id="grid"></div>
 <section id="msg" aria-live="polite"><div id="msgIcon" style="font-size:3rem"></div><h2 id="msgTitle"></h2><p id="msgText"></p></section>
 <footer>Sretna Nova godina! 🥂</footer>
@@ -69,6 +95,32 @@ doors.forEach(function(d){
 if(now.getMonth()===11&&now.getDate()<25){
   document.getElementById("sub").textContent="Počinje na Božić, 25. prosinca — sedam prozorčića do Nove godine. ✨";
 }
+
+// live countdown to New Year (Jan 1, 00:00 local time)
+function cdTarget(){
+  var n=new Date();
+  var t=new Date(n.getFullYear()+1,0,1,0,0,0);
+  if(n.getMonth()===0 && n.getDate()===1) return null; // New Year's Day itself
+  if(n.getMonth()!==11 && n.getMonth()!==0) return new Date(n.getFullYear()+1,0,1,0,0,0);
+  if(n.getMonth()===0) return new Date(n.getFullYear()+1,0,1,0,0,0);
+  return t;
+}
+function pad(n){return (n<10?"0":"")+n}
+function cdTick(){
+  var t=cdTarget(), now2=new Date();
+  if(!t){
+    document.getElementById("cdTitle").textContent="🎆 Sretna Nova godina! 🎆";
+    ["cdD","cdH","cdM","cdS"].forEach(function(id){document.getElementById(id).textContent="00"});
+    return;
+  }
+  var diff=Math.max(0,t-now2);
+  var d=Math.floor(diff/86400000), h=Math.floor(diff/3600000)%24, m=Math.floor(diff/60000)%60, sec=Math.floor(diff/1000)%60;
+  document.getElementById("cdD").textContent=d;
+  document.getElementById("cdH").textContent=pad(h);
+  document.getElementById("cdM").textContent=pad(m);
+  document.getElementById("cdS").textContent=pad(sec);
+}
+cdTick(); setInterval(cdTick,1000);
 // gentle snow
 var c=document.getElementById("snow"),x=c.getContext("2d"),flakes=[];
 function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener("resize",size);
