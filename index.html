@@ -17,12 +17,18 @@
 <meta name="twitter:description" content="Sedam malih prozorčića od Božića do Silvestrova — otvori jedan svaki dan i odbrojavaj do Nove godine.">
 <meta name="twitter:image" content="https://vjeraba.github.io/novogodisnje-odbrojavanje/preview.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#5b3550;background:linear-gradient(180deg,#2e2350 0%,#6b4a7a 45%,#f7c8d8 100%);overflow-x:hidden}
 #snow{position:fixed;inset:0;pointer-events:none}
 main{position:relative;max-width:880px;margin:0 auto;padding:42px 20px 60px;text-align:center}
-h1{font-family:"Baloo 2",cursive;font-size:clamp(2.2rem,6vw,4rem);margin:.1em 0;color:#fff;text-shadow:0 3px 18px #0006}
+/* ===== FONT NASLOVA =====
+   Ovdje mijenjas font naslova "Odbrojavanje do Nove godine":
+   1. U <link> retku gore (Google Fonts) dodaj zeljeni font, npr. &family=Pacifico
+   2. Ovdje zamijeni "Baloo 2" imenom tog fonta, npr. font-family:"Pacifico",cursive;
+   Velicinu mijenjas u font-size (clamp = najmanje, prilagodljivo, najvece). */
+h1{font-family:"Pacifico",cursive;font-weight:400;font-size:clamp(2.4rem,6.5vw,4.2rem);margin:.1em 0;color:#fff;text-shadow:0 3px 18px #0006}
 .sub{color:#ffeef6;font-weight:700;font-size:1.1rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:34px}
 .door{border:3px solid #ffffffaa;border-radius:24px;padding:26px 12px;background:linear-gradient(160deg,#fff6fa,#ffd9e8);cursor:pointer;box-shadow:0 10px 24px #0003;transition:transform .2s;font-family:inherit;color:inherit}
@@ -39,11 +45,21 @@ h1{font-family:"Baloo 2",cursive;font-size:clamp(2.2rem,6vw,4rem);margin:.1em 0;
 .countdown .num{font-family:"Baloo 2",cursive;font-size:2.2rem;font-weight:800;line-height:1;color:#5b3550}
 .countdown .lab{font-weight:900;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-top:4px}
 #cdTitle{color:#fff;font-weight:900;margin:24px 0 0;text-shadow:0 2px 10px #0006}
+
+#three{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{z-index:1}
+.grid{perspective:900px}
+.door{will-change:transform;transform-style:preserve-3d;animation:floaty 3.6s ease-in-out infinite}
+.door:nth-child(2n){animation-delay:.6s}.door:nth-child(3n){animation-delay:1.2s}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.door .icon{display:block;transform:translateZ(28px)}
+.door .day,.door .label{transform:translateZ(18px)}
+@media (prefers-reduced-motion:reduce){.door{animation:none}}
 footer{color:#fff;font-weight:700;margin-top:34px}
 </style>
 </head>
 <body>
-<canvas id="snow"></canvas>
+<canvas id="snow"></canvas><canvas id="three"></canvas>
 <main>
 <div style="font-size:3rem">🎆🌙✨</div>
 <h1>Odbrojavanje do Nove godine</h1>
@@ -121,6 +137,75 @@ function cdTick(){
   document.getElementById("cdS").textContent=pad(sec);
 }
 cdTick(); setInterval(cdTick,1000);
+
+// ===== Interaktivni prozorcici: naginju se za kursorom / prstom =====
+(function(){
+  var gridEl=document.getElementById("grid");
+  function tilt(e){
+    var px=(e.touches?e.touches[0].clientX:e.clientX), py=(e.touches?e.touches[0].clientY:e.clientY);
+    gridEl.querySelectorAll(".door").forEach(function(d){
+      var r=d.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+      var dx=(px-cx)/Math.max(r.width,1), dy=(py-cy)/Math.max(r.height,1);
+      var dist=Math.hypot(px-cx,py-cy), pull=Math.max(0,1-dist/420);
+      d.style.transform="rotateY("+(dx*16*pull)+"deg) rotateX("+(-dy*16*pull)+"deg) scale("+(1+0.07*pull)+")";
+    });
+  }
+  addEventListener("pointermove",tilt,{passive:true});
+  addEventListener("touchmove",tilt,{passive:true});
+})();
+// ===== Three.js: zvjezdice + vatromet na klik/dodir =====
+(function(){
+  if(typeof THREE==="undefined") return;
+  var canvas=document.getElementById("three");
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100); camera.position.z=14;
+  function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+  resize(); addEventListener("resize",resize);
+  // stars
+  var starGeo=new THREE.BufferGeometry(), N=420, pos=new Float32Array(N*3);
+  for(var i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*34;pos[i*3+1]=(Math.random()-0.5)*20;pos[i*3+2]=-Math.random()*8}
+  starGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  var stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:0.07,transparent:true,opacity:0.9}));
+  scene.add(stars);
+  var bursts=[];
+  function burst(x,y){
+    var colors=[0xffd166,0xff8fab,0x8ecbff,0xb8f1cc,0xffffff];
+    var geo=new THREE.BufferGeometry(), M=90, p=new Float32Array(M*3), v=[];
+    for(var i=0;i<M;i++){
+      var a=Math.random()*Math.PI*2, sp=0.03+Math.random()*0.11;
+      v.push([Math.cos(a)*sp,Math.sin(a)*sp,(Math.random()-0.5)*0.04]);
+      p[i*3]=x;p[i*3+1]=y;p[i*3+2]=0;
+    }
+    geo.setAttribute("position",new THREE.BufferAttribute(p,3));
+    var mat=new THREE.PointsMaterial({color:colors[Math.floor(Math.random()*colors.length)],size:0.14,transparent:true,opacity:1});
+    var pts=new THREE.Points(geo,mat); scene.add(pts);
+    bursts.push({pts:pts,v:v,life:1});
+  }
+  function toWorld(cx,cy){
+    return [ (cx/innerWidth-0.5)*24, -(cy/innerHeight-0.5)*14 ];
+  }
+  addEventListener("pointerdown",function(e){var w=toWorld(e.clientX,e.clientY);burst(w[0],w[1])});
+  // occasional automatic firework
+  setInterval(function(){burst((Math.random()-0.5)*18,2+Math.random()*5)},4200);
+  (function animate(){
+    requestAnimationFrame(animate);
+    stars.rotation.z+=0.0004;
+    bursts=bursts.filter(function(b){
+      b.life-=0.012;
+      var arr=b.pts.geometry.attributes.position.array;
+      for(var i=0;i<b.v.length;i++){
+        arr[i*3]+=b.v[i][0]; arr[i*3+1]+=b.v[i][1]; arr[i*3+2]+=b.v[i][2];
+        b.v[i][1]-=0.0016; // gravity
+      }
+      b.pts.geometry.attributes.position.needsUpdate=true;
+      b.pts.material.opacity=Math.max(0,b.life);
+      if(b.life<=0){scene.remove(b.pts);return false}
+      return true;
+    });
+    renderer.render(scene,camera);
+  })();
+})();
 // gentle snow
 var c=document.getElementById("snow"),x=c.getContext("2d"),flakes=[];
 function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener("resize",size);
